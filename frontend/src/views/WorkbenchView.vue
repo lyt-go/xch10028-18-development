@@ -76,6 +76,9 @@
       </div>
     </section>
 
+    <!-- 外审标本收件凭据专用办理面板 -->
+    <ExternalReviewPanel v-if="meta.key === 'external_review_receipt'" />
+
     <p class="status-legend">
       <span v-for="item in statusSummary" :key="item.status" class="legend-item">{{ item.status }}：{{ item.count }}</span>
     </p>
@@ -145,6 +148,7 @@ import {
   runAction as applyAction,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import ExternalReviewPanel from './ExternalReviewPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)

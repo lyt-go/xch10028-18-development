@@ -68,6 +68,7 @@ npm run dev
 | 学术论文 | `academic_paper` | 论文档案 | 论文标题、研究遗址、作者团队 |
 | 合作团队 | `cooperation_team` | 团队档案 | 团队名称、所属机构、参与人员 |
 | 公众传播 | `public_outreach` | 传播资料 | 资料名称、传播主题、目标受众 |
+| 外审标本收件凭据 | `external_review_receipt` | 收件凭据 | 收件号、审查方、外审组、接收范围、外审意见、换号对照 |
 
 ## 约定
 
@@ -75,3 +76,27 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 外审标本收件凭据
+
+`external_review_receipt` 管理送外审陶器标本的接收范围、签署意见回传、馆方换号与分期意见采纳。
+凭据在导出时把每件标本当时的馆内编号连同不可变的遗物档案 id（`artifact_id`）一起固化；
+回传、换号、采纳一律按 `artifact_id` 核到实际送出的残片，另一件恰好同名编号的库藏器物不能代签。
+
+专用接口（前缀 `/api/external-review`）：
+
+| 接口 | 作用 |
+| --- | --- |
+| `POST /receipts/export` | 新增标本导出，生成带接收范围的收件凭据（即交付审查方的收件凭据） |
+| `POST /receipts/{id}/checkin` | 外审组签到 |
+| `POST /receipts/{id}/opinions` | 用原号回传一份签署分期意见，结论分「已分期/未分期/检测无结论」三类可区分记录 |
+| `POST /receipts/{id}/acknowledge` | 接收端确认回传意见的接收回执 |
+| `POST /receipts/{id}/renumber` | 馆方补报标本换号，登记新旧编号对照并识别同名编号归属冲突 |
+| `GET  /receipts/{id}/eligibility/{artifact_id}` | 归属冲突时返回原通道是否仍有手续资格、是否须等新对照签收 |
+| `POST /receipts/{id}/cross-reference` | 需换签收件号时开具新对照，复用已签意见、不重新鉴定 |
+| `POST /receipts/{id}/cross-reference/sign` | 审查方签收新对照 |
+| `POST /receipts/{id}/adopt` | 采纳一份有效分期意见，并关联遗物入库与陶器分期回写 |
+| `POST /receipts/reopen` | 已签原包按原收件号重开，固化的原标本编号不可擦去 |
+| `GET  /receipts/by-code/{code}` | 按原收件号调阅凭据 |
+
+领域规则核验脚本：`backend/scripts/verify_external_review.py`（使用独立临时库，45 项断言）。

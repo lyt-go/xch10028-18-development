@@ -218,6 +218,18 @@ export const MODULES: ModuleMeta[] = [
     actionTargets: {"发布资料": "已发布", "下架资料": "已下架", "更新内容": "待更新"},
     metrics: ["资料总数", "已发布资料", "制作中资料"],
   },
+  {
+    key: "external_review_receipt",
+    name: "外审标本收件凭据",
+    entity: "外审标本收件凭据",
+    desc: "登记送外审陶器标本的接收范围并导出收件凭据，跟踪外审签到、签署意见回传、馆方换号对照与分期意见采纳，按固化的实际残片核验，防止同号器物代签。",
+    fields: ["收件号", "审查方", "外审组", "送出日期", "凭据状态说明"],
+    statuses: ["已建立", "已送出", "外审已签到", "意见已回传", "接收端已确认", "意见已采纳", "已归档"],
+    actions: ["外审签到", "确认接收", "归档凭据"],
+    hold: null,
+    actionTargets: {"外审签到": "外审已签到", "确认接收": "接收端已确认", "归档凭据": "已归档"},
+    metrics: ["凭据总数", "意见已回传", "意见已采纳"],
+  },
 ]
 
 export const MODULE_BY_KEY: Map<string, ModuleMeta> = new Map(

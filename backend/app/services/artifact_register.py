@@ -22,6 +22,39 @@ class ArtifactRegisterService(BaseModuleService):
          "require_statuses": ["已记录", "已复核"], "require_exists": True},
     ]
 
+    def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+        # 入库与外审标本收件凭据的意见采纳关联：送外审的陶器须先采纳有效分期意见。
+        if action == "入库归档":
+            gate = self._external_review_gate(entry_id)
+            if gate is not None:
+                return None, gate
+        return super()._run_action(entry_id, action)
+
+    def _external_review_gate(self, entry_id: int) -> str | None:
+        """返回阻止入库的原因；可入库时返回 None。按固化的档案 id 核验，不认同名编号。"""
+        artifact = store.find(self.MODULE, entry_id)
+        if artifact is None:
+            return None
+        receipts = store.rows("external_review_receipt")
+        linked = [
+            receipt for receipt in receipts
+            if any(int(spec.get("artifact_id")) == entry_id
+                   for spec in receipt.get("标本清单", []))
+        ]
+        if not linked:
+            return None  # 未送外审的遗物按常规流程入库
+        for receipt in linked:
+            adopted = any(
+                int(op.get("artifact_id")) == entry_id and op.get("已采纳")
+                for op in receipt.get("外审意见", [])
+            )
+            if not adopted:
+                return (
+                    f"该遗物已列入外审收件号 {receipt.get('收件号')}，"
+                    "须先采纳一份有效的外审分期意见后才能入库归档"
+                )
+        return None
+
     def artifact_lifecycle(self, artifact_id: int) -> dict[str, Any]:
         """遗物全生命周期：出土层位→修复状态→类型鉴定→环境监测。"""
         entry = store.find(self.MODULE, artifact_id)

@@ -29,3 +29,39 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class ReceiptExportPayload(BaseModel):
+    code: str
+    reviewer: str
+    group: str | None = None
+    sent_date: str | None = None
+    artifact_ids: list[int] = Field(default_factory=list)
+    remark: str | None = None
+
+
+class OpinionPayload(BaseModel):
+    artifact_id: int
+    submitted_code: str
+    conclusion: str
+    period: str | None = None
+    reviewer: str | None = None
+    opinion_date: str | None = None
+
+
+class RenumberPayload(BaseModel):
+    artifact_id: int
+    new_code: str
+
+
+class CrossReferencePayload(BaseModel):
+    artifact_id: int
+    new_receipt_code: str
+
+
+class ArtifactIdPayload(BaseModel):
+    artifact_id: int
+
+
+class ReopenPayload(BaseModel):
+    code: str

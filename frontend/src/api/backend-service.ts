@@ -87,3 +87,84 @@ export function fetchRestorationProgress() {
     '/api/restoration-progress',
   )
 }
+
+// ---- 外审标本收件凭据 ----
+
+function postJson(path: string, body: Record<string, unknown> = {}) {
+  return request(path, { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json())
+}
+
+export type ActionReply = { ok: boolean; message: string; entry?: any }
+
+export function exportReviewReceipt(payload: {
+  code: string
+  reviewer: string
+  group?: string
+  sent_date?: string
+  artifact_ids: number[]
+  remark?: string
+}): Promise<ActionReply> {
+  return postJson('/api/external-review/receipts/export', payload)
+}
+
+export function checkinReceipt(receiptId: number): Promise<ActionReply> {
+  return postJson(`/api/external-review/receipts/${receiptId}/checkin`)
+}
+
+export function submitReviewOpinion(
+  receiptId: number,
+  payload: {
+    artifact_id: number
+    submitted_code: string
+    conclusion: string
+    period?: string
+    reviewer?: string
+    opinion_date?: string
+  },
+): Promise<ActionReply> {
+  return postJson(`/api/external-review/receipts/${receiptId}/opinions`, payload)
+}
+
+export function acknowledgeReceipt(receiptId: number): Promise<ActionReply> {
+  return postJson(`/api/external-review/receipts/${receiptId}/acknowledge`)
+}
+
+export function renumberReviewSpecimen(
+  receiptId: number,
+  artifactId: number,
+  newCode: string,
+): Promise<ActionReply> {
+  return postJson(`/api/external-review/receipts/${receiptId}/renumber`, {
+    artifact_id: artifactId,
+    new_code: newCode,
+  })
+}
+
+export function issueCrossReference(
+  receiptId: number,
+  artifactId: number,
+  newReceiptCode: string,
+): Promise<ActionReply> {
+  return postJson(`/api/external-review/receipts/${receiptId}/cross-reference`, {
+    artifact_id: artifactId,
+    new_receipt_code: newReceiptCode,
+  })
+}
+
+export function signCrossReference(receiptId: number, artifactId: number): Promise<ActionReply> {
+  return postJson(`/api/external-review/receipts/${receiptId}/cross-reference/sign`, {
+    artifact_id: artifactId,
+  })
+}
+
+export function fetchEligibility(receiptId: number, artifactId: number): Promise<any> {
+  return fetchJson(`/api/external-review/receipts/${receiptId}/eligibility/${artifactId}`)
+}
+
+export function adoptReviewOpinion(receiptId: number, artifactId: number): Promise<ActionReply> {
+  return postJson(`/api/external-review/receipts/${receiptId}/adopt`, { artifact_id: artifactId })
+}
+
+export function reopenReviewReceipt(code: string): Promise<ActionReply> {
+  return postJson('/api/external-review/receipts/reopen', { code })
+}
